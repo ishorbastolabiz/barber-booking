@@ -31,6 +31,7 @@ export async function getTakenTimes(date) {
 }
 
 // Returns the saved booking, or null if the time is no longer available.
+// Throws for anything else. error.message is the code from create_booking, such as TOO_BUSY.
 export async function createBooking(request) {
   try {
     const [saved] = await run(

@@ -13,6 +13,14 @@ const TOTAL_STEPS = 5
 const EMPTY_CHOICES = { serviceId: null, barberId: null, date: null, start: null }
 const EMPTY_CUSTOMER = { customerName: '', phone: '' }
 
+const DEFAULT_FAILURE = "We couldn't confirm your booking. Please try again."
+// Codes from create_booking in supabase/setup.sql
+const FAILURES = {
+  TOO_MANY_BOOKINGS: 'This phone number already has the most bookings we take online. Please call the shop to book more.',
+  TOO_BUSY: "We can't take more online bookings right now. Please call the shop, or try again in an hour.",
+  INVALID_NAME: "That name has characters we can't use. Please type it again.",
+}
+
 function BookingPage() {
   const [step, setStep] = useState(1)
   const [choices, setChoices] = useState(EMPTY_CHOICES)
@@ -20,7 +28,7 @@ function BookingPage() {
   const [confirmed, setConfirmed] = useState(null)
   const [slotTaken, setSlotTaken] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
-  const [hasFailed, setHasFailed] = useState(false)
+  const [failure, setFailure] = useState(null)
 
   // On each new step, go to the top and move focus there for screen readers.
   const sectionRef = useRef(null)
@@ -34,7 +42,7 @@ function BookingPage() {
 
   function goTo(nextStep) {
     setSlotTaken(false)
-    setHasFailed(false)
+    setFailure(null)
     setStep(nextStep)
   }
 
@@ -47,7 +55,7 @@ function BookingPage() {
   }
 
   async function confirm(customerDetails) {
-    setHasFailed(false)
+    setFailure(null)
     setIsSaving(true)
     try {
       const booking = await createBooking({ ...choices, ...customerDetails })
@@ -59,8 +67,8 @@ function BookingPage() {
         goTo(4)
         setSlotTaken(true)
       }
-    } catch {
-      setHasFailed(true)
+    } catch (error) {
+      setFailure(FAILURES[error.message] ?? DEFAULT_FAILURE)
     } finally {
       setIsSaving(false)
     }
@@ -100,7 +108,7 @@ function BookingPage() {
           choices={choices}
           customer={customer}
           isSaving={isSaving}
-          hasFailed={hasFailed}
+          failure={failure}
           onChange={setCustomer}
           onConfirm={confirm}
         />

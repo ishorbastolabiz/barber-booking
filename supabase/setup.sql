@@ -77,12 +77,15 @@ create policy "Owners can read bookings" on public.bookings
 create policy "Owners can cancel bookings" on public.bookings
   for delete to authenticated using ((select public.is_owner()));
 
--- 6. Public view of a day: times only, no names or phones
+-- 6. Public view of a day: times only, no names or phones, and only the 14 bookable days
 create function public.get_taken_times(p_date date)
 returns table (barber_id text, start_time time, end_time time)
 language sql stable security definer set search_path = '' as $$
   select b.barber_id, b.start_time, b.end_time
-  from public.bookings b where b.booking_date = p_date;
+  from public.bookings b
+  where b.booking_date = p_date
+    and p_date between (now() at time zone 'America/Toronto')::date
+                   and (now() at time zone 'America/Toronto')::date + 13;
 $$;
 
 -- 7. The only way to create a booking (p_barber_id null = any barber)
@@ -101,6 +104,9 @@ declare
   v_end timestamp;
   v_barber text;
   v_id uuid;
+  -- Spam limits
+  c_max_per_phone constant int := 3;  -- upcoming bookings per phone number
+  c_max_per_hour constant int := 15;  -- new bookings per hour, whole shop
 begin
   select s.minutes into v_minutes from public.services s where s.id = p_service_id;
   if v_minutes is null or v_start is null then
@@ -123,6 +129,33 @@ begin
   end if;
   if mod(extract(epoch from p_start), 900) <> 0 then
     raise exception 'INVALID_REQUEST';
+  end if;
+
+  -- Refuse control and text-flipping characters, and names that only look blank.
+  -- Accents and non-English names are fine.
+  if p_customer_name is null
+    or p_customer_name ~ '[\u0001-\u001F\u007F-\u009F\u2028-\u202E\u2066-\u2069]'
+    or regexp_replace(
+      p_customer_name,
+      '[\s\u00A0\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180E\u2000-\u200F\u202F\u205F-\u206F\u2800\u3000\u3164\uFE00-\uFE0F\uFEFF\uFFA0]',
+      '', 'g'
+    ) = ''
+  then
+    raise exception 'INVALID_NAME';
+  end if;
+
+  -- One booking at a time, so simultaneous requests can't dodge the limits
+  perform pg_advisory_xact_lock(hashtext('barber-booking.create_booking'));
+  if (
+    select count(*) from public.bookings b
+    where b.phone = p_phone and b.booking_date + b.start_time > v_now
+  ) >= c_max_per_phone then
+    raise exception 'TOO_MANY_BOOKINGS';
+  end if;
+  if (
+    select count(*) from public.bookings b where b.created_at > now() - interval '1 hour'
+  ) >= c_max_per_hour then
+    raise exception 'TOO_BUSY';
   end if;
 
   -- Try each suitable barber; the overlap rule refuses anyone who is busy

@@ -4,7 +4,7 @@ import ErrorMessage from '../ErrorMessage.jsx'
 import FormField from '../FormField.jsx'
 import BookingSummary from './BookingSummary.jsx'
 
-function DetailsStep({ choices, customer, isSaving, hasFailed, onChange, onConfirm }) {
+function DetailsStep({ choices, customer, isSaving, failure, onChange, onConfirm }) {
   const [errors, setErrors] = useState({})
   const formRef = useRef(null)
 
@@ -55,9 +55,7 @@ function DetailsStep({ choices, customer, isSaving, hasFailed, onChange, onConfi
           onChange={update}
           error={errors.phone}
         />
-        {hasFailed && (
-          <ErrorMessage>We couldn't confirm your booking. Please try again.</ErrorMessage>
-        )}
+        {failure && <ErrorMessage>{failure}</ErrorMessage>}
         <button type="submit" className="btn btn-full" disabled={isSaving}>
           {isSaving ? 'Booking...' : 'Confirm booking'}
         </button>
