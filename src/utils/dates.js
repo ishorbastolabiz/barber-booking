@@ -43,3 +43,14 @@ export function formatTime(minutes) {
   const mins = String(minutes % 60).padStart(2, '0')
   return `${hours % 12 || 12}:${mins} ${hours < 12 ? 'am' : 'pm'}`
 }
+
+// The database stores times as 'HH:MM:SS'.
+export function parseTime(time) {
+  const [hours, minutes] = time.split(':').map(Number)
+  return hours * 60 + minutes
+}
+
+export function toTimeString(minutes) {
+  const pad = (number) => String(number).padStart(2, '0')
+  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`
+}

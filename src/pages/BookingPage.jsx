@@ -7,19 +7,20 @@ import DetailsStep from '../components/booking/DetailsStep.jsx'
 import ProgressBar from '../components/booking/ProgressBar.jsx'
 import ServiceStep from '../components/booking/ServiceStep.jsx'
 import TimeStep from '../components/booking/TimeStep.jsx'
-import { useBookings } from '../context/BookingsContext.js'
+import { createBooking } from '../data/api.js'
 
 const TOTAL_STEPS = 5
 const EMPTY_CHOICES = { serviceId: null, barberId: null, date: null, start: null }
 const EMPTY_CUSTOMER = { customerName: '', phone: '' }
 
 function BookingPage() {
-  const { addBooking } = useBookings()
   const [step, setStep] = useState(1)
   const [choices, setChoices] = useState(EMPTY_CHOICES)
   const [customer, setCustomer] = useState(EMPTY_CUSTOMER)
   const [confirmed, setConfirmed] = useState(null)
   const [slotTaken, setSlotTaken] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const [hasFailed, setHasFailed] = useState(false)
 
   // On each new step, go to the top and move focus there for screen readers.
   const sectionRef = useRef(null)
@@ -33,6 +34,7 @@ function BookingPage() {
 
   function goTo(nextStep) {
     setSlotTaken(false)
+    setHasFailed(false)
     setStep(nextStep)
   }
 
@@ -44,15 +46,23 @@ function BookingPage() {
     goTo(step + 1)
   }
 
-  function confirm(customerDetails) {
-    const booking = addBooking({ ...choices, ...customerDetails })
-    if (booking) {
-      setConfirmed(booking)
-      goTo(6)
-    } else {
-      setChoices({ ...choices, start: null })
-      goTo(4)
-      setSlotTaken(true)
+  async function confirm(customerDetails) {
+    setHasFailed(false)
+    setIsSaving(true)
+    try {
+      const booking = await createBooking({ ...choices, ...customerDetails })
+      if (booking) {
+        setConfirmed(booking)
+        goTo(6)
+      } else {
+        setChoices({ ...choices, start: null })
+        goTo(4)
+        setSlotTaken(true)
+      }
+    } catch {
+      setHasFailed(true)
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -66,7 +76,7 @@ function BookingPage() {
   return (
     <section ref={sectionRef} tabIndex={-1} className="page">
       {step <= TOTAL_STEPS && <ProgressBar step={step} total={TOTAL_STEPS} />}
-      {step > 1 && step <= TOTAL_STEPS && <BackButton onClick={() => goTo(step - 1)} />}
+      {step > 1 && step <= TOTAL_STEPS && !isSaving && <BackButton onClick={() => goTo(step - 1)} />}
 
       {step === 1 && (
         <ServiceStep selected={choices.serviceId} onSelect={(id) => choose('serviceId', id)} />
@@ -89,6 +99,8 @@ function BookingPage() {
         <DetailsStep
           choices={choices}
           customer={customer}
+          isSaving={isSaving}
+          hasFailed={hasFailed}
           onChange={setCustomer}
           onConfirm={confirm}
         />

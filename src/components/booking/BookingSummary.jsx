@@ -1,7 +1,8 @@
+import { useShop } from '../../context/ShopContext.js'
 import { formatDate, formatTime } from '../../utils/dates.js'
-import { getBarber, getService } from '../../utils/slots.js'
 
 function BookingSummary({ booking }) {
+  const { getBarber, getService } = useShop()
   const service = getService(booking.serviceId)
   const rows = [
     ['Service', `${service.name} (${service.minutes} min)`],

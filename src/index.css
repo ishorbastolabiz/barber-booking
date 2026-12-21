@@ -144,8 +144,13 @@ h1 + .muted { margin-top: -0.5rem; }
 
 .btn-full { width: 100%; }
 
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 @media (hover: hover) {
-  .btn:hover, .btn-outline:hover {
+  .btn:hover:enabled, .btn-outline:hover:enabled {
     background: var(--charcoal);
     color: var(--white);
   }
@@ -229,7 +234,13 @@ h1 + .muted { margin-top: -0.5rem; }
   margin-bottom: 1rem;
 }
 
-.empty .btn { margin-top: 1rem; }
+.empty .btn, .notice .btn { margin-top: 1rem; }
+
+.loading {
+  padding: 1rem 0;
+  color: var(--grey-dark);
+  font-weight: 600;
+}
 
 /* ===== Summary & form ===== */
 .summary {

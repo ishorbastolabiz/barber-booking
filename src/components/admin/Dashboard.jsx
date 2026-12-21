@@ -1,43 +1,56 @@
-import { useState } from 'react'
-import { useBookings } from '../../context/BookingsContext.js'
-import { barbers } from '../../data/fakeData.js'
+import { useCallback, useState } from 'react'
+import { useShop } from '../../context/ShopContext.js'
+import { cancelBooking, getBookings } from '../../data/api.js'
+import { useLoad } from '../../hooks/useLoad.js'
 import { formatDate, getShopNow } from '../../utils/dates.js'
 import { getHours } from '../../utils/slots.js'
+import ErrorMessage from '../ErrorMessage.jsx'
+import Loading from '../Loading.jsx'
 import BarberBookings from './BarberBookings.jsx'
 import DayPicker from './DayPicker.jsx'
+import LogOutButton from './LogOutButton.jsx'
 
-function Dashboard({ onLogout }) {
-  const { bookings, cancelBooking } = useBookings()
+function Dashboard() {
+  const { barbers } = useShop()
   const [date, setDate] = useState(() => getShopNow().date)
-  const dayBookings = bookings
-    .filter((booking) => booking.date === date)
-    .sort((a, b) => a.start - b.start)
+  const loadDay = useCallback(() => getBookings(date), [date])
+  const { data: bookings, error, isLoading, reload } = useLoad(loadDay)
+
+  async function cancel(id) {
+    await cancelBooking(id)
+    reload()
+  }
 
   return (
     <>
       <div className="dashboard-head">
         <h1>Bookings</h1>
-        <button type="button" className="btn-text" onClick={onLogout}>Log out</button>
+        <LogOutButton />
       </div>
       <DayPicker date={date} onChange={setDate} />
       <p className="day-title" aria-live="polite">
         <strong>{formatDate(date)}</strong>
-        <span>
-          {getHours(date)
-            ? `${dayBookings.length} ${dayBookings.length === 1 ? 'booking' : 'bookings'}`
-            : 'Closed'}
-        </span>
+        {!getHours(date) && !bookings?.length && <span>Closed</span>}
+        {getHours(date) && bookings && (
+          <span>{bookings.length} {bookings.length === 1 ? 'booking' : 'bookings'}</span>
+        )}
       </p>
-      <div className="barber-grid">
-        {barbers.map((barber) => (
-          <BarberBookings
-            key={barber.id}
-            barber={barber}
-            bookings={dayBookings.filter((booking) => booking.barberId === barber.id)}
-            onCancel={cancelBooking}
-          />
-        ))}
-      </div>
+      {isLoading && <Loading>Loading bookings...</Loading>}
+      {error && (
+        <ErrorMessage onRetry={reload}>We couldn't load the bookings. Please try again.</ErrorMessage>
+      )}
+      {bookings && (
+        <div className="barber-grid">
+          {barbers.map((barber) => (
+            <BarberBookings
+              key={barber.id}
+              barber={barber}
+              bookings={bookings.filter((booking) => booking.barberId === barber.id)}
+              onCancel={cancel}
+            />
+          ))}
+        </div>
+      )}
     </>
   )
 }

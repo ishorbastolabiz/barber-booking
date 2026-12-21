@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
 import { formatPhone } from '../../utils/phone.js'
-import BookingSummary from './BookingSummary.jsx'
+import ErrorMessage from '../ErrorMessage.jsx'
 import FormField from '../FormField.jsx'
+import BookingSummary from './BookingSummary.jsx'
 
-function DetailsStep({ choices, customer, onChange, onConfirm }) {
+function DetailsStep({ choices, customer, isSaving, hasFailed, onChange, onConfirm }) {
   const [errors, setErrors] = useState({})
   const formRef = useRef(null)
 
@@ -15,6 +16,7 @@ function DetailsStep({ choices, customer, onChange, onConfirm }) {
 
   function submit(event) {
     event.preventDefault()
+    if (isSaving) return
     const customerName = customer.customerName.trim()
     const phone = formatPhone(customer.phone)
 
@@ -53,7 +55,12 @@ function DetailsStep({ choices, customer, onChange, onConfirm }) {
           onChange={update}
           error={errors.phone}
         />
-        <button type="submit" className="btn btn-full">Confirm booking</button>
+        {hasFailed && (
+          <ErrorMessage>We couldn't confirm your booking. Please try again.</ErrorMessage>
+        )}
+        <button type="submit" className="btn btn-full" disabled={isSaving}>
+          {isSaving ? 'Booking...' : 'Confirm booking'}
+        </button>
       </form>
     </>
   )

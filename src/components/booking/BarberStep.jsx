@@ -1,14 +1,16 @@
-import { barbers } from '../../data/fakeData.js'
+import { useShop } from '../../context/ShopContext.js'
 import { ANY_BARBER } from '../../utils/slots.js'
 
-const choices = [{ id: ANY_BARBER, name: 'Any barber', note: 'Shows the most times' }, ...barbers]
+const anyBarber = { id: ANY_BARBER, name: 'Any barber', note: 'Shows the most times' }
 
 function BarberStep({ selected, onSelect }) {
+  const { barbers } = useShop()
+
   return (
     <>
       <h1>Pick a barber</h1>
       <div className="options">
-        {choices.map((barber) => (
+        {[anyBarber, ...barbers].map((barber) => (
           <button
             key={barber.id}
             type="button"

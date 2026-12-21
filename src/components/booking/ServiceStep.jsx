@@ -1,6 +1,8 @@
-import { services } from '../../data/fakeData.js'
+import { useShop } from '../../context/ShopContext.js'
 
 function ServiceStep({ selected, onSelect }) {
+  const { services } = useShop()
+
   return (
     <>
       <h1>Pick a service</h1>
