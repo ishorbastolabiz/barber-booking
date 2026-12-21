@@ -1,0 +1,352 @@
+/* ===== Colours & basics (same as the main site) ===== */
+:root {
+  --charcoal: #17191c;
+  --line-dark: #3d4147;
+  --white: #ffffff;
+  --line-light: #d5d7da;
+  --grey-dark: #565b62;
+  --grey-light: #b4b8be;
+  --accent: #ff4136;
+  --accent-dark: #c81e14; /* accent for small text on white */
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Archivo", sans-serif;
+  background: var(--white);
+  color: var(--charcoal);
+  line-height: 1.5;
+}
+
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; }
+
+h1, h2, h3, .logo {
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+h1, h2, .logo {
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: 1.8rem;
+  margin-bottom: 1rem;
+}
+
+h2 {
+  font-size: 1.3rem;
+  margin-bottom: 0.8rem;
+}
+
+a { color: inherit; }
+
+button, input { font: inherit; color: inherit; }
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.container {
+  width: 90%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.page {
+  padding: 1.5rem 0 3rem;
+  outline: none;
+}
+
+.muted {
+  color: var(--grey-dark);
+  margin-bottom: 1rem;
+}
+
+h1 + .muted { margin-top: -0.5rem; }
+
+/* ===== Header & footer ===== */
+.site-header {
+  background: var(--charcoal);
+  color: var(--white);
+  border-bottom: 4px solid var(--accent);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 60px;
+  font-size: 1.25rem;
+  text-decoration: none;
+}
+
+.site-footer {
+  background: var(--charcoal);
+  color: var(--grey-light);
+  padding: 1.2rem 0;
+  font-size: 0.95rem;
+}
+
+.footer-links {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+/* ===== Buttons ===== */
+.btn, .btn-outline, .btn-text {
+  min-height: 48px;
+  font-weight: 700;
+  border-radius: 0;
+}
+
+.btn {
+  background: var(--accent);
+  color: var(--charcoal);
+  border: none;
+  padding: 0.8rem 1.5rem;
+}
+
+.btn-outline {
+  background: var(--white);
+  border: 2px solid var(--charcoal);
+  padding: 0.5rem 1.2rem;
+}
+
+.btn-text {
+  background: none;
+  border: none;
+  padding: 0.5rem 0.8rem 0.5rem 0;
+}
+
+.btn-full { width: 100%; }
+
+@media (hover: hover) {
+  .btn:hover, .btn-outline:hover {
+    background: var(--charcoal);
+    color: var(--white);
+  }
+
+  .btn-text:hover { text-decoration: underline; }
+  .option:hover { border-color: var(--charcoal); }
+}
+
+/* ===== Progress ===== */
+.progress {
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.progress-track {
+  display: flex;
+  gap: 4px;
+  margin-top: 0.4rem;
+}
+
+.progress-track span {
+  flex: 1;
+  height: 6px;
+  background: var(--line-light);
+}
+
+.progress-track .done { background: var(--accent); }
+
+/* ===== Choices ===== */
+.options, .day-grid, .time-grid {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.day-grid, .time-grid { grid-template-columns: repeat(3, 1fr); }
+
+.option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 64px;
+  padding: 0.7rem 1rem;
+  text-align: left;
+  background: var(--white);
+  border: 2px solid var(--line-light);
+  border-radius: 0;
+}
+
+.option strong, .option small { display: block; }
+
+.option small {
+  font-size: 0.9rem;
+  color: var(--grey-dark);
+}
+
+.option-center {
+  justify-content: center;
+  padding: 0.5rem 0.3rem;
+  text-align: center;
+}
+
+.time-grid .option { min-height: 52px; }
+
+.option[aria-pressed="true"] {
+  background: var(--charcoal);
+  border-color: var(--charcoal);
+  color: var(--white);
+}
+
+.option[aria-pressed="true"] small { color: var(--grey-light); }
+
+.price {
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+
+.notice, .empty {
+  border-left: 4px solid var(--accent);
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.empty .btn { margin-top: 1rem; }
+
+/* ===== Summary & form ===== */
+.summary {
+  border: 2px solid var(--charcoal);
+  padding: 0.4rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.summary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+}
+
+.summary div + div { border-top: 1px solid var(--line-light); }
+
+.summary dt { color: var(--grey-dark); }
+
+.summary dd {
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.field { margin-bottom: 1.2rem; }
+
+.field label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.field input, .day-picker input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 1rem;
+  background: var(--white);
+  border: 2px solid #858a91;
+  border-radius: 0;
+}
+
+.field input[aria-invalid="true"] { border-color: var(--accent-dark); }
+
+.field-error {
+  color: var(--accent-dark);
+  font-weight: 600;
+  margin-top: 0.3rem;
+}
+
+/* ===== Owner dashboard ===== */
+.dashboard-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.dashboard-head h1 { margin: 0; }
+.dashboard-head .btn-text { padding-right: 0; }
+
+.day-picker {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 420px;
+}
+
+.day-picker input { min-width: 0; }
+
+.day-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.2rem 0;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid var(--charcoal);
+}
+
+.barber-grid {
+  display: grid;
+  gap: 2rem;
+}
+
+.booking-card {
+  border: 2px solid var(--line-light);
+  padding: 1rem;
+  margin-bottom: 0.7rem;
+  overflow-wrap: anywhere;
+}
+
+.booking-card h3 { margin-bottom: 0.4rem; }
+.booking-card > .btn-outline { margin-top: 0.7rem; }
+
+.booking-card a {
+  display: inline-block;
+  padding: 0.3rem 0;
+  white-space: nowrap;
+}
+
+.cancel-check {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.cancel-check p {
+  width: 100%;
+  font-weight: 700;
+}
+
+/* ===== Wider screens ===== */
+@media (min-width: 700px) {
+  .page { padding-top: 2.5rem; }
+  h1 { font-size: 2.25rem; }
+  .options { grid-template-columns: 1fr 1fr; }
+  .day-grid, .time-grid { grid-template-columns: repeat(5, 1fr); }
+  .barber-grid { grid-template-columns: repeat(3, 1fr); }
+  form, .summary, .summary + .btn-full { max-width: 520px; }
+}
