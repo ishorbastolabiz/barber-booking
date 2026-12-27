@@ -56,6 +56,7 @@ function DetailsStep({ choices, customer, isSaving, failure, onChange, onConfirm
           error={errors.phone}
         />
         {failure && <ErrorMessage>{failure}</ErrorMessage>}
+        <p className="muted">Demo site for a fictional business.</p>
         <button type="submit" className="btn btn-full" disabled={isSaving}>
           {isSaving ? 'Booking...' : 'Confirm booking'}
         </button>
