@@ -1,6 +1,9 @@
 # Edge & Fade Barbers: Online Booking
 
+A working demo of online booking for Edge & Fade Barbers, a fictional barber shop in Toronto.
 Customers book a haircut at `/`. The owner manages the day's bookings at `/admin`.
+
+**Live:** https://barber-booking-one-xi.vercel.app
 
 See [docs/PRD.md](docs/PRD.md) for what the app should do.
 
